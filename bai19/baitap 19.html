@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eisenhower Task Board</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f8;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* INFO */
+    .info {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .info img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .info h2 {
+      margin: 10px 0 5px;
+    }
+
+    /* FORM */
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .task-form input,
+    .task-form select,
+    .task-form button {
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    /* BOARD */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      min-height: 150px;
+    }
+
+    .box h3 {
+      text-align: center;
+      font-size: 16px;
+      margin-top: 0;
+    }
+
+    .task {
+      background: #eef;
+      padding: 6px;
+      margin: 5px 0;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <!-- CỘT TRÁI: INFO -->
+    <section class="info">
+      <img src="avatar.jpg" alt="Avatar">
+      <h2>Huỳnh Minh Nhân</h2>
+      <p>MSSV: <strong id="mssv">231A010199</strong></p>
+    </section>
+
+    <!-- CỘT PHẢI: TASK BOARD -->
+    <section>
+      <form class="task-form" onsubmit="addTask(event)">
+        <input type="text" id="taskName" placeholder="Tên công việc" required />
+        <select id="priority">
+          <option value="1">1 - Quan trọng & Khẩn cấp</option>
+          <option value="2">2 - Quan trọng - Không khẩn cấp</option>
+          <option value="3">3 - Không quan trọng - Khẩn cấp</option>
+          <option value="4">4 - Không quan trọng - Không khẩn cấp</option>
+        </select>
+        <button type="submit">Thêm</button>
+      </form>
+
+      <div class="board">
+        <div class="box" id="p1">
+          <h3>Quan trọng & Khẩn cấp</h3>
+        </div>
+        <div class="box" id="p2">
+          <h3>Quan trọng - Không khẩn cấp</h3>
+        </div>
+        <div class="box" id="p3">
+          <h3>Không quan trọng - Khẩn cấp</h3>
+        </div>
+        <div class="box" id="p4">
+          <h3>Không quan trọng - Không khẩn cấp</h3>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MSSV = document.getElementById("mssv").textContent;
+    const storageKey = "tasks_" + MSSV;
+    let tasks = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+    function renderTasks() {
+      document.querySelectorAll(".box").forEach(box => {
+        box.querySelectorAll(".task").forEach(t => t.remove());
+      });
+
+      tasks.forEach(task => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.textContent = task.name;
+
+        // Logic chống AI
+        if (task.name.length > 10) {
+          const lastDigit = parseInt(MSSV[MSSV.length - 1]);
+          div.style.color = lastDigit % 2 === 0 ? "red" : "blue";
+        }
+
+        document.getElementById("p" + task.priority).appendChild(div);
+      });
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const name = document.getElementById("taskName").value;
+      const priority = document.getElementById("priority").value;
+
+      tasks.push({ name, priority });
+      localStorage.setItem(storageKey, JSON.stringify(tasks));
+      renderTasks();
+      e.target.reset();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
